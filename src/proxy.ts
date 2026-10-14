@@ -1,7 +1,7 @@
 import { clerkMiddleware } from "@clerk/nextjs/server";
 import { NextResponse } from "next/server";
 import { checkOwner, refusalResponse } from "@/lib/auth/owner";
-import { isOwnerArea, isPageRequest } from "@/lib/auth/owner-area";
+import { authorizedParties, isOwnerArea, isPageRequest } from "@/lib/auth/owner-area";
 
 // The first gate of the admin area (3.4.1, KTD3). Clerk signs the owner in; the
 // owner check then needs the Clerk user ID to equal ADMIN_USER_ID. Each admin
@@ -31,7 +31,7 @@ export default clerkMiddleware(
     // API calls and server actions get a status, never a redirect or a page.
     return refusalResponse(check);
   },
-  { signInUrl: SIGN_IN_PATH },
+  { signInUrl: SIGN_IN_PATH, authorizedParties: authorizedParties() },
 );
 
 export const config = {

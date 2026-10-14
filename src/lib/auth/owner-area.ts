@@ -2,6 +2,8 @@
 // not in the proxy file, because a proxy file exports only its function and
 // its config.
 
+import { SITE_URL } from "@/lib/site-url";
+
 const OWNER_AREAS = ["/admin", "/preview", "/api/admin"];
 
 /** /admin, /preview, /api/admin, and every path below them. Not /sign-in. */
@@ -16,4 +18,14 @@ export function isPageRequest(request: Request, pathname: string): boolean {
     !pathname.startsWith("/api/") &&
     !request.headers.has("next-action")
   );
+}
+
+/**
+ * The origins whose Clerk session tokens the proxy accepts: Clerk's guard
+ * against a session token made for another site (CSRF). Production has one
+ * address (the apex redirects to it). Local work and previews run on other
+ * hosts with the development instance, so they get no list.
+ */
+export function authorizedParties(env: Record<string, string | undefined> = process.env): string[] | undefined {
+  return env.VERCEL_ENV === "production" ? [SITE_URL] : undefined;
 }
